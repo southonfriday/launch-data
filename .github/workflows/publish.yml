@@ -1,0 +1,39 @@
+name: Publish launch schedule
+
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch and trim the schedule
+        run: python3 build.py site
+        env:
+          LL_KEY: ${{ secrets.LL_KEY }}
+      - name: Check for a new copy
+        id: copy
+        run: test -f site/launches.json && echo "new=true" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.copy.outputs.new == 'true'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.copy.outputs.new == 'true'
