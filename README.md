@@ -5,7 +5,7 @@ A trimmed copy of the upcoming launch schedule for the Azimuth app, so its users
 The data comes from [Launch Library 2 by The Space Devs](https://thespacedevs.com/llapi). If you want launch data for your own project, please use their service: it is free, complete and documented. This copy exists only for one app and can change without notice.
 
 - `build.py` fetches the next 30 and last 15 launches, keeps only the fields the app reads, and leaves out all images.
-- The workflow runs about every 20 minutes and publishes `launches.json` with GitHub Pages. That is 6 requests an hour, under the free limit of 15.
+- A Cloudflare timer starts the workflow every 20 minutes, at 11, 31 and 51 past the hour. It publishes `launches.json` with GitHub Pages. That is 6 requests an hour, under the free limit of 15.
 - If the service asks us to wait, or the result looks wrong, the last good copy stays live. The app goes to The Space Devs itself when the copy is over 90 minutes old.
 
 ## Setup
@@ -14,4 +14,4 @@ The data comes from [Launch Library 2 by The Space Devs](https://thespacedevs.co
 2. Run **Publish launch schedule** once from the Actions tab.
 3. Optional: add a Launch Library key as the `LL_KEY` secret if shared addresses hit the free limit.
 
-GitHub pauses scheduled jobs after 60 days without repository activity, and they can run late. Turn the workflow back on from the Actions tab if that happens.
+The timer uses a GitHub token. If runs stop appearing under Actions, check that the token hasn't expired. You can always run the workflow by hand from the Actions tab.

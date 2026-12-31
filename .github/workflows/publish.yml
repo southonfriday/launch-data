@@ -1,8 +1,7 @@
 name: Publish launch schedule
 
 on:
-  schedule:
-    - cron: "11,31,51 * * * *"
+  # Started every 20 minutes by a Cloudflare timer.
   workflow_dispatch:
 
 permissions:
